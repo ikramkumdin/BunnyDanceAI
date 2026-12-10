@@ -15,8 +15,8 @@ export const templates: Template[] = [
   },
   {
     id: 'kneel-and-crawl',
-    name: 'Kneel and Crawl',
-    description: 'Seductive kneel and crawl movement with graceful transitions from standing to all fours',
+    name: 'Floor Flow',
+    description: 'Dance flow with graceful transitions between standing and floorwork',
     thumbnail: '/templates/bunny-suit.jpg',
     category: 'bunny-girl',
     intensity: 'extreme',
@@ -40,8 +40,8 @@ export const templates: Template[] = [
   {
     id: 'snake-sway',
     name: 'Snake Sway',
-    description: 'Seductive snake sway dance with serpentine wave motion from hips to shoulders',
-    thumbnail: '/templates/pole-dance.jpg',
+    description: 'Serpentine wave dance with smooth motion rolling from hips to shoulders',
+    thumbnail: '/templates/snake-sway.jpg',
     category: 'fright-zone',
     intensity: 'extreme',
     prompt: 'A highly detailed animated sequence of a beautiful woman based on the reference image, performing a seductive snake sway dance: she fluidly undulates her body in a serpentine wave motion starting from her hips, rolling up through her torso and shoulders in a hypnotic, snake-like sway, with graceful arm movements mimicking coiling and uncoiling, her expression sultry and confident with a subtle smile and intense gaze at the camera. The animation is ultra-smooth, realistic, and in high resolution, accurately capturing her facial features, hair, makeup, clothing, and overall style from the reference. Use dynamic cinematic lighting with soft shadows and highlights to accentuate the curves and motion, subtle particle effects like flowing fabric or hair movement, and a neutral blurred background to focus on the dance',
@@ -75,8 +75,8 @@ export const templates: Template[] = [
   },
   {
     id: 'twerk-girl',
-    name: 'Twerk Girl',
-    description: 'TikTok-style edge dance with intense hip thrusting and aggressive twerking',
+    name: 'Bounce Dance',
+    description: 'TikTok-style rhythm dance with sharp hip movement and sync-to-beat accents',
     thumbnail: '/templates/custom-5.jpg',
     category: 'custom',
     intensity: 'spicy',
@@ -99,8 +99,8 @@ export const templates: Template[] = [
   },
   {
     id: 'night-club-hip',
-    name: 'Night Club Hip',
-    description: 'Rhythmic hip shaking and twerking in dimly lit nightclub with colorful lights',
+    name: 'Club Groove',
+    description: 'Rhythmic club dance moves under colorful stage lighting',
     thumbnail: '/templates/custom-5.jpg',
     category: 'custom',
     intensity: 'spicy',
@@ -111,8 +111,8 @@ export const templates: Template[] = [
   },
   {
     id: 'lustful-touch',
-    name: 'Lustful Touch',
-    description: 'Sensual touch and caress gesture with intense eye contact in luxurious setting',
+    name: 'Portrait Glow',
+    description: 'Cinematic portrait animation with soft lighting and subtle expression work',
     thumbnail: '/templates/custom-5.jpg',
     category: 'custom',
     intensity: 'spicy',
@@ -124,7 +124,7 @@ export const templates: Template[] = [
   {
     id: 'shush-finger',
     name: 'Shush Finger',
-    description: 'Sensual tongue-out gesture transitioning to a mysterious shush finger pose',
+    description: 'Playful shush finger pose with a mysterious closing expression',
     thumbnail: '/templates/custom-5.jpg',
     category: 'playful',
     intensity: 'spicy',

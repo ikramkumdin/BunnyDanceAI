@@ -7,16 +7,31 @@
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
-      <image:loc>https://www.waifudance.com/effects/twerk-girl.png</image:loc>
-      <image:caption>Twerk Girl AI dance for sensual video creation</image:caption>
+      <image:loc>https://www.waifudance.com/effects/bounce-dance.png</image:loc>
+      <image:caption>AI dance template preview: bounce dance style</image:caption>
     </image:image>
     <image:image>
       <image:loc>https://www.waifudance.com/effects/hip-shake.png</image:loc>
-      <image:caption>Sensual hip shake AI animation for TikTok viral content</image:caption>
+      <image:caption>AI dance animation preview for TikTok-ready clips</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://www.waifudance.com/og-images/sensual-dance-preview.png</image:loc>
-      <image:caption>WaifuDance AI - Sensual AI Dance Video Generator</image:caption>
+      <image:loc>https://www.waifudance.com/og-images/dance-video-preview.png</image:loc>
+      <image:caption>WaifuDance AI - AI Dance Video Generator</image:caption>
     </image:image>
+  </url>
+  <url>
+    <loc>https://www.waifudance.com/pricing</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.waifudance.com/terms</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://www.waifudance.com/privacy</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
   </url>
 </urlset>

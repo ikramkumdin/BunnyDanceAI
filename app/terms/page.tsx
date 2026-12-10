@@ -83,7 +83,7 @@ export default function TermsPage() {
               <li>You will maintain the accuracy of such information and promptly update such registration information as necessary;</li>
               <li>You have the legal capacity and agree to comply with these Legal Terms;</li>
               <li>You are not a minor in the jurisdiction in which you reside, or if a minor, you have received parental permission to use the Services;</li>
-              <li>You are at least 18 years of age (or the age of majority in your jurisdiction) to use Services that generate adult-oriented content;</li>
+              <li>You are at least 18 years of age (or the age of majority in your jurisdiction);</li>
               <li>You will not access the Services through automated or non-human means, whether through a bot, script, or otherwise;</li>
               <li>You will not use the Services for any illegal or unauthorized purpose;</li>
               <li>Your use of the Services will not violate any applicable law or regulation;</li>
@@ -95,12 +95,21 @@ export default function TermsPage() {
           <section id="purchases">
             <h2 className="text-2xl font-semibold mb-4">4. Purchases and Payment</h2>
             <p className="text-gray-300 leading-relaxed mb-4">
-              We offer subscription plans with the following pricing:
+              We offer monthly and annual subscription plans with the following pricing:
             </p>
             <ul className="list-disc list-inside space-y-2 text-gray-300 ml-4 mb-4">
-              <li><strong>Starter Plan:</strong> $9/month or $86/year (200 image credits + 200 video credits per month)</li>
-              <li><strong>Standard Plan:</strong> $24/month or $230/year (800 image credits + 800 video credits per month)</li>
-              <li><strong>Pro Plan:</strong> $48/month or $461/year (2,500 image credits + 2,500 video credits per month)</li>
+              <li><strong>Starter Plan:</strong> $19/month or $182/year (600 credits per month)</li>
+              <li><strong>Standard Plan:</strong> $39/month or $374/year (1,500 credits per month)</li>
+              <li><strong>Pro Plan:</strong> $89/month or $854/year (4,000 credits per month)</li>
+            </ul>
+            <p className="text-gray-300 leading-relaxed mb-4">
+              We also offer one-time credit packs. Credits from one-time packs do not expire:
+            </p>
+            <ul className="list-disc list-inside space-y-2 text-gray-300 ml-4 mb-4">
+              <li><strong>Taste Pack:</strong> $5 for 120 credits</li>
+              <li><strong>Casual Pack:</strong> $10 for 280 credits</li>
+              <li><strong>Regular Pack:</strong> $25 for 750 credits</li>
+              <li><strong>Power Pack:</strong> $50 for 1,600 credits</li>
             </ul>
             <p className="text-gray-300 leading-relaxed mb-4">
               We may provide paid products and/or services within the Services. In that case, we will provide you with pricing information before any transaction is completed. You agree to pay all charges at the prices then in effect for your purchases, and you authorize us to charge your chosen payment provider for any such amounts upon placing your order.
