@@ -5,18 +5,27 @@ import AnalyticsTracker from "@/components/AnalyticsTracker";
 import { Suspense } from "react";
 
 export const metadata: Metadata = {
-  title: "WaifuDance AI - AI Dance Video Generator for Twerk & Anime Waifu Animations",
-  description: "Upload a photo (real or anime) to WaifuDance AI and generate short sensual dance videos instantly—twerking, hip shakes, pole dances & more. Perfect for TikTok creators, OnlyFans content, or private waifu collections. Free trial now!",
-  keywords: ["AI dance video generator", "twerk AI animator", "anime waifu dance", "OnlyFans content creator", "TikTok viral videos", "sensual photo animation", "hip shake AI", "pole dance generator"],
+  title: "WaifuDance AI - AI Dance Video Generator | Turn Photos into Dance Videos",
+  description: "Turn a photo into a fun AI dance video in seconds. Choose from trending dance templates and effects, and create clips ready for TikTok, Reels, and Shorts.",
+  keywords: [
+    "AI dance video generator",
+    "photo to dance video",
+    "anime dance animation",
+    "TikTok dance template",
+    "Reels dance clips",
+    "YouTube Shorts dance",
+    "AI animation from photo",
+  ],
   robots: "index, follow",
   openGraph: {
-    title: "WaifuDance AI: Create Sensual Dance Videos from Photos",
-    description: "AI tool for twerking, hip shaking & waifu animations. Ideal for creators and collectors.",
+    title: "WaifuDance AI - AI Dance Video Generator",
+    description:
+      "Turn a photo into a fun AI dance video in seconds. Trending templates for TikTok, Reels, and Shorts.",
     url: "https://www.waifudance.com/",
     siteName: "WaifuDance AI",
     images: [
       {
-        url: "/og-images/sensual-dance-preview.png",
+        url: "/og-images/dance-video-preview.png",
         width: 1200,
         height: 630,
         alt: "WaifuDance AI preview",
@@ -27,9 +36,10 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "WaifuDance AI: Create Sensual Dance Videos from Photos",
-    description: "AI tool for twerking, hip shaking & waifu animations. Ideal for creators and collectors.",
-    images: ["/og-images/sensual-dance-preview.png"],
+    title: "WaifuDance AI - AI Dance Video Generator",
+    description:
+      "Turn a photo into a fun AI dance video in seconds. Trending templates for TikTok, Reels, and Shorts.",
+    images: ["/og-images/dance-video-preview.png"],
   },
 };
 
@@ -54,9 +64,9 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "SoftwareApplication",
               "name": "WaifuDance AI",
-              "description": "AI tool for creating short sensual dance videos from photos. Targets creators on OnlyFans/TikTok and anime waifu enthusiasts.",
+              "description": "AI tool that turns a photo into a fun dance video. Trending dance templates and effects for TikTok, Instagram Reels, and YouTube Shorts.",
               "applicationCategory": "MultimediaSoftware",
-              "featureList": ["Twerk Animation", "Anime Waifu Dance", "Viral Content Generator"],
+              "featureList": ["AI dance video generator", "Trending dance templates", "Anime character animation"],
               "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
             })
           }}

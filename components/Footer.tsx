@@ -11,26 +11,32 @@ export default function Footer() {
             © {new Date().getFullYear()} WaifuDance AI (ASMRTTS). All Rights Reserved.
           </div>
           <div className="flex flex-wrap gap-4 md:gap-6 text-sm justify-center md:justify-end">
-            <Link 
-              href="/terms" 
+            <Link
+              href="/pricing"
+              className="hover:text-primary transition-colors"
+            >
+              Pricing
+            </Link>
+            <Link
+              href="/terms"
               className="hover:text-primary transition-colors"
             >
               Terms of Service
             </Link>
-            <Link 
-              href="/privacy" 
+            <Link
+              href="/privacy"
               className="hover:text-primary transition-colors"
             >
               Privacy Policy
             </Link>
-            <Link 
-              href="/returns" 
+            <Link
+              href="/returns"
               className="hover:text-primary transition-colors"
             >
               Returns & Refunds
             </Link>
-            <a 
-              href="mailto:support@waifudance.com" 
+            <a
+              href="mailto:support@waifudance.com"
               className="hover:text-primary transition-colors"
             >
               Support

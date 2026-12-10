@@ -291,9 +291,8 @@ export default function Home() {
             WaifuDance AI: Instant AI Dance Video Generator
           </h1>
           <p className="text-gray-300 text-sm sm:text-base md:text-lg lg:text-xl max-w-4xl mx-auto leading-relaxed px-4">
-            Upload any photo—real or anime—and create short sensual dance videos with effects like twerking, hip shaking, and pole dancing.
-            For creators on TikTok, OnlyFans, or Tinder: Generate viral-ready content in seconds.
-            For anime fans: Turn your waifu into a private dance fantasy collection.
+            Upload a photo and turn it into a fun AI dance video in seconds. Choose from trending dance templates and effects,
+            and create eye-catching clips made for TikTok, Reels, and Shorts. Anime fans can bring their favorite characters to the dance floor, too.
           </p>
           <div className="flex flex-col sm:flex-row justify-center items-center gap-4 mt-4">
             <button
@@ -375,16 +374,19 @@ export default function Home() {
 
         {/* TRENDING EFFECTS Header */}
         <div className="flex flex-col gap-2 px-2 sm:px-0">
-          <h2 className="text-2xl sm:text-3xl font-bold text-white">Trending Sensual Dance Effects</h2>
+          <h2 className="text-2xl sm:text-3xl font-bold text-white">Trending Dance Effects</h2>
           <p className="text-gray-400 text-base sm:text-lg">Select a trending effect to create your viral dance animation.</p>
         </div>
 
-        {/* Featured Effects Grid */}
+        {/* Featured Effects Grid — featured templates kept in sync with
+            the dance-video, non-sexualized subset of the catalog so
+            preview videos on the landing page stay on-brand for a
+            general-audience payments review. */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           {[
-            templates.find(t => t.id === 'lustful-touch'),
-            templates.find(t => t.id === 'twerk-girl'),
-            templates.find(t => t.id === 'kneel-and-crawl')
+            templates.find(t => t.id === 'shimmy-shake'),
+            templates.find(t => t.id === 'magical-girl-warrior'),
+            templates.find(t => t.id === 'sparkling-eye-wink')
           ].filter(Boolean).map((template) => (
             <div
               key={template!.id}
@@ -599,7 +601,7 @@ export default function Home() {
                     className="bg-primary hover:bg-primary-dark text-white text-xs font-bold py-3 px-4 rounded-full flex items-center gap-2 shadow-2xl transform translate-y-4 group-hover:translate-y-0 transition-all duration-300"
                   >
                     <Sparkles className="w-4 h-4 fill-white" />
-                    {template.id === 'kneel-and-crawl' ? 'Upgrade to Apply' : 'Apply to my picture'}
+                    {template.isPremium ? 'Upgrade to Apply' : 'Apply to my picture'}
                   </button>
                 </div>
               </div>
@@ -614,52 +616,52 @@ export default function Home() {
             <ul className="space-y-3 sm:space-y-4 text-gray-300 text-base sm:text-lg">
               <li className="flex gap-4 items-start">
                 <span className="text-primary text-xl">✨</span>
-                <span>Generate TikTok-ready twerk and pole dance videos from selfies in seconds.</span>
+                <span>Generate TikTok-ready dance videos from your photos in seconds.</span>
               </li>
               <li className="flex gap-4 items-start">
                 <span className="text-primary text-xl">✨</span>
-                <span>Enhance OnlyFans with sensual animations—boost engagement and retention 2x.</span>
+                <span>Post fresh clips every day to boost engagement and keep followers coming back.</span>
               </li>
               <li className="flex gap-4 items-start">
                 <span className="text-primary text-xl">✨</span>
-                <span>Easy sharing to Instagram or Tinder for profile pops that stand out.</span>
+                <span>Easy sharing to Instagram, TikTok, and YouTube Shorts.</span>
               </li>
             </ul>
           </section>
 
           <section className="bg-gray-900/40 p-6 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl border border-gray-800/50 backdrop-blur-sm">
-            <h2 className="text-2xl sm:text-3xl font-bold text-purple-400 mb-4 sm:mb-6">For Anime Fans: Private Waifu Fantasies</h2>
+            <h2 className="text-2xl sm:text-3xl font-bold text-purple-400 mb-4 sm:mb-6">For Anime Fans: Bring Your Waifu to Life</h2>
             <p className="text-gray-300 text-base sm:text-lg leading-relaxed">
-              Animate your favorite anime characters with alluring hip shaking or lustful touches.
-              Our AI is specifically optimized for anime styles, ensuring your waifu transitions from static art to immersive, high-quality dance animations.
-              Build your private collection of sensual fantasies discreetly and instantly.
+              Animate your favorite anime characters with lively dance moves.
+              Our AI is specifically optimized for anime styles, turning static art into smooth, high-quality dance animations.
+              Build your own collection of dance clips and share them anywhere.
             </p>
           </section>
         </div>
 
         {/* FAQ Section */}
         <section className="flex flex-col gap-6 sm:gap-8 py-8 sm:py-12 border-t border-gray-800 px-2 sm:px-0">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white text-center">FAQs: AI Sensual Dance Video Creation</h2>
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white text-center">FAQs: AI Dance Video Creation</h2>
           <div className="grid gap-6 max-w-4xl mx-auto w-full">
             <details className="group bg-gray-900/50 rounded-xl sm:rounded-2xl border border-gray-800 p-4 sm:p-6 cursor-pointer hover:border-primary/50 transition-colors">
               <summary className="flex justify-between items-center text-base sm:text-lg md:text-xl font-bold text-white list-none gap-2">
-                How to create twerk videos for OnlyFans?
+                How do I create a dance video?
                 <ChevronDown className="w-6 h-6 group-open:rotate-180 transition-transform text-primary" />
               </summary>
               <div className="mt-4 sm:mt-6 text-gray-400 text-sm sm:text-base md:text-lg leading-relaxed">
-                Simply upload your photo, select the &apos;Twerk Girl&apos; effect from our trending library, and hit generate.
-                Our AI handles the professional-grade animation, delivering a viral-ready video that&apos;s perfect for OnlyFans, TikTok, or Instagram.
+                Upload your photo, select a dance template from our trending library, and hit generate.
+                Our AI handles the animation and delivers a ready-to-post video for TikTok, Instagram, or YouTube Shorts.
               </div>
             </details>
 
             <details className="group bg-gray-900/50 rounded-xl sm:rounded-2xl border border-gray-800 p-4 sm:p-6 cursor-pointer hover:border-primary/50 transition-colors">
               <summary className="flex justify-between items-center text-base sm:text-lg md:text-xl font-bold text-white list-none gap-2">
-                Can I animate anime waifus?
+                Can I animate anime characters?
                 <ChevronDown className="w-6 h-6 group-open:rotate-180 transition-transform text-purple-400" />
               </summary>
               <div className="mt-4 sm:mt-6 text-gray-400 text-sm sm:text-base md:text-lg leading-relaxed">
-                Yes! WaifuDance AI is designed to support both real-life photography and diverse anime styles.
-                Whether it&apos;s a fan-art piece or an official character shot, our AI accurately captures the aesthetic and transforms it into a fluid hip-shake or dance fantasy.
+                Yes. WaifuDance AI supports both real-life photos and diverse anime styles.
+                Whether it&apos;s a fan-art piece or an official character shot, our AI captures the aesthetic and turns it into a fluid dance animation.
               </div>
             </details>
 
@@ -669,7 +671,17 @@ export default function Home() {
                 <ChevronDown className="w-6 h-6 group-open:rotate-180 transition-transform text-accent" />
               </summary>
               <div className="mt-4 sm:mt-6 text-gray-400 text-sm sm:text-base md:text-lg leading-relaxed">
-                Most sensual dance videos are generated in under 30 seconds. We prioritize both speed and quality so you can create content at the pace of your creativity.
+                Most dance videos are generated in under 30 seconds. We prioritize both speed and quality so you can create content at the pace of your creativity.
+              </div>
+            </details>
+
+            <details className="group bg-gray-900/50 rounded-xl sm:rounded-2xl border border-gray-800 p-4 sm:p-6 cursor-pointer hover:border-primary/50 transition-colors">
+              <summary className="flex justify-between items-center text-base sm:text-lg md:text-xl font-bold text-white list-none gap-2">
+                What photos can I upload?
+                <ChevronDown className="w-6 h-6 group-open:rotate-180 transition-transform text-primary" />
+              </summary>
+              <div className="mt-4 sm:mt-6 text-gray-400 text-sm sm:text-base md:text-lg leading-relaxed">
+                Only upload photos you own or have the right to use. Every generation is screened by automated content moderation, and content that violates our usage policy is blocked.
               </div>
             </details>
           </div>
