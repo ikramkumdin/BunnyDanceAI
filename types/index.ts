@@ -65,6 +65,10 @@ export interface User {
   subscriptionStartDate?: string;
   lastPaymentDate?: string;
   paypalEmail?: string;
+  // Creem Customer Credits — the source of truth for generation balances.
+  // See lib/creem-credits.ts. Both lazily created on first use.
+  creemCustomerId?: string;
+  creemAccountId?: string;
 }
 
 export interface VideoGenerationRequest {
