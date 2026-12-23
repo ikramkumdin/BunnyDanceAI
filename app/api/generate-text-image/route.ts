@@ -1,9 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyAuthToken } from '@/lib/verify-auth';
 import { getUserAdmin } from '@/lib/firestore-admin';
-import { hasCredits, deductCredit } from '@/lib/credits';
+import { CREDIT_COSTS } from '@/lib/credits';
+import { moderateAndDebit } from '@/lib/generation-guard';
+import { reverseTransaction } from '@/lib/creem-credits';
+import { recordGenerationDebit } from '@/lib/generation-ledger';
 
 export async function POST(request: NextRequest) {
+  // See app/api/generate/route.ts for why this is hoisted out of the try.
+  let activeDebit: { accountId: string; transactionId: string } | null = null;
+
   try {
     // Verify authentication
     const authUid = await verifyAuthToken(request);
@@ -40,16 +46,23 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // v6: everyone pays per generation from the unified credit pool —
-    // the old `tier === 'free'` gate skipped the check for paid tiers,
-    // which meant Pro users got images for free.
-    const hasImageCredits = await hasCredits(authUid, 'image');
-    if (!hasImageCredits) {
+    // Moderate → debit. The old tier-based gate skipped the check for
+    // paid tiers, which meant Pro users got images for free — that bug
+    // is gone now that the debit itself is the only gate.
+    const guard = await moderateAndDebit({
+      userId: authUid,
+      email: user.email,
+      prompt,
+      cost: CREDIT_COSTS.IMAGE,
+      genKind: 'image',
+    });
+    if (!guard.ok) {
       return NextResponse.json(
-        { error: 'No credits remaining. Please upgrade or buy a top-up to continue generating images.', needsUpgrade: true },
-        { status: 403 }
+        { error: guard.error, needsUpgrade: guard.needsUpgrade },
+        { status: guard.status }
       );
     }
+    activeDebit = { accountId: guard.accountId, transactionId: guard.transactionId };
 
     console.log('🎨 Text-to-image generation started');
     console.log('📝 Prompt:', prompt);
@@ -106,11 +119,18 @@ export async function POST(request: NextRequest) {
       if (taskId) {
         console.log('✅ Got taskId from Kie.ai:', taskId);
         console.log('⏰ Kie.ai will callback when ready (no polling needed!)');
-        
-        // v6: charge every user regardless of tier.
-        await deductCredit(authUid, 'image');
-        console.log('💳 Deducted 1 image credit');
-        
+
+        await recordGenerationDebit(taskId, {
+          userId: authUid,
+          accountId: guard.accountId,
+          transactionId: guard.transactionId,
+          moderationId: guard.moderationId,
+          amount: CREDIT_COSTS.IMAGE,
+          reference: `gen:${guard.genId}`,
+        });
+        console.log(`💳 Debited ${CREDIT_COSTS.IMAGE} credit (txn ${guard.transactionId}) for task ${taskId}`);
+        activeDebit = null;
+
         return NextResponse.json({
           success: true,
           taskId: taskId,
@@ -121,6 +141,9 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    await reverseTransaction(guard.accountId, guard.transactionId);
+    activeDebit = null;
+    console.log(`↩️ Reversed debit ${guard.transactionId} after generation failed to start`);
     return NextResponse.json(
       { error: 'Image generation failed', details: data },
       { status: response.status || 500 }
@@ -128,6 +151,12 @@ export async function POST(request: NextRequest) {
 
   } catch (error) {
     console.error('❌ Text-to-image generation error:', error);
+    if (activeDebit) {
+      await reverseTransaction(activeDebit.accountId, activeDebit.transactionId).catch((e) =>
+        console.error('❌ Failed to reverse debit after crash:', e)
+      );
+      console.log(`↩️ Reversed debit ${activeDebit.transactionId} after an unhandled error`);
+    }
     return NextResponse.json(
       { error: error instanceof Error ? error.message : 'Unknown error' },
       { status: 500 }

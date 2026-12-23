@@ -4,12 +4,21 @@ import { uploadImage } from '@/lib/storage';
 import { getTemplatePrompt } from '@/data/template-prompts';
 import { verifyAuthToken } from '@/lib/verify-auth';
 import { getUserAdmin } from '@/lib/firestore-admin';
-import { hasCredits, deductCredit, CREDIT_COSTS } from '@/lib/credits';
+import { CREDIT_COSTS } from '@/lib/credits';
+import { moderateAndDebit } from '@/lib/generation-guard';
+import { reverseTransaction } from '@/lib/creem-credits';
+import { recordGenerationDebit } from '@/lib/generation-ledger';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
 export async function POST(request: NextRequest) {
+  // Hoisted out of the try block: if anything throws after a successful
+  // debit (not just the "no taskId" path below), the outer catch still
+  // needs to see this to reverse the charge — a debit must never survive
+  // an unhandled exception in this route.
+  let activeDebit: { accountId: string; transactionId: string } | null = null;
+
   try {
     // Verify authentication
     const authUid = await verifyAuthToken(request);
@@ -40,15 +49,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Check if user has enough video credits (20 credits required per video)
-    const hasVideoCredits = await hasCredits(authUid, 'video');
-    if (!hasVideoCredits) {
-      return NextResponse.json(
-        { error: 'Insufficient video credits. Each video requires 20 credits. Please upgrade to continue generating videos.', needsUpgrade: true },
-        { status: 403 }
-      );
-    }
-
     console.log('🎬 Image-to-video started');
     const apiKey = process.env.GROK_API_KEY;
     if (!apiKey) return NextResponse.json({ error: 'API key not configured' }, { status: 500 });
@@ -60,7 +60,37 @@ export async function POST(request: NextRequest) {
     const template = templates.find((t) => t.id === templateId);
     if (!template) return NextResponse.json({ error: 'Template not found' }, { status: 404 });
 
-    // 1. Resolve image to a public GCS URL
+    // 1. Prepare Prompt (Sanitized) — built before moderation since
+    //    screening needs the final prompt text, not the reference image.
+    const promptFromDb = getTemplatePrompt(template.id)?.prompt;
+    const rawPrompt = (template.prompt || promptFromDb || 'A professional dance performance').trim();
+    // Identity wrapper
+    const wrapper = 'IMPORTANT: Use the person from the provided reference image as the main subject. The person in the video MUST be identical to the person in the reference image. ';
+    const sanitizedPrompt = (wrapper + rawPrompt).replace(/\r?\n|\r/g, ' ').replace(/\s+/g, ' ').trim();
+
+    // 2. Moderate → debit, in that order, before any provider call.
+    //    Note: templates whose stock prompt text is still explicit (see
+    //    the compliance PR's flagged follow-up) will legitimately get
+    //    denied here — that's Creem's moderation working as intended,
+    //    not a bug. Those templates need their prompts rewritten.
+    const guard = await moderateAndDebit({
+      userId: authUid,
+      email: user.email,
+      prompt: sanitizedPrompt,
+      cost: CREDIT_COSTS.VIDEO,
+      genKind: 'video',
+    });
+    if (!guard.ok) {
+      return NextResponse.json(
+        { error: guard.error, needsUpgrade: guard.needsUpgrade },
+        { status: guard.status }
+      );
+    }
+    activeDebit = { accountId: guard.accountId, transactionId: guard.transactionId };
+
+    // 3. Resolve image to a public GCS URL — only after the debit holds,
+    //    so a blocked/insufficient-credit request doesn't pay for an
+    //    upload it will never use.
     let gcsUrl: string;
     if (imageDataUrl?.startsWith('data:image/')) {
       gcsUrl = await uploadImage(imageDataUrl, userId, 'images');
@@ -79,14 +109,7 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // 2. Prepare Prompt (Sanitized)
-    const promptFromDb = getTemplatePrompt(template.id)?.prompt;
-    const rawPrompt = (template.prompt || promptFromDb || 'A professional dance performance').trim();
-    // Identity wrapper
-    const wrapper = 'IMPORTANT: Use the person from the provided reference image as the main subject. The person in the video MUST be identical to the person in the reference image. ';
-    const sanitizedPrompt = (wrapper + rawPrompt).replace(/\r?\n|\r/g, ' ').replace(/\s+/g, ' ').trim();
-
-    // 3. Prepare fallbacks - simplified to match successful patterns
+    // 4. Prepare fallbacks - simplified to match successful patterns
     const fallbacks = [
       {
         model: 'grok-imagine/image-to-video',
@@ -142,19 +165,39 @@ export async function POST(request: NextRequest) {
     }
 
     if (taskId) {
-      // Deduct 20 credits for video generation (all users)
-      const deducted = await deductCredit(authUid, 'video');
-      if (deducted) {
-        console.log(`💳 Deducted ${CREDIT_COSTS.VIDEO} video credits from user`);
-      }
-      
+      // Already debited in step 2 (moderate → debit happened before the
+      // provider call). Just record which transaction paid for this
+      // task so a later async failure (detected via polling) can be
+      // reversed by /api/refund-credit.
+      await recordGenerationDebit(taskId, {
+        userId: authUid,
+        accountId: guard.accountId,
+        transactionId: guard.transactionId,
+        moderationId: guard.moderationId,
+        amount: CREDIT_COSTS.VIDEO,
+        reference: `gen:${guard.genId}`,
+      });
+      console.log(`💳 Debited ${CREDIT_COSTS.VIDEO} credits (txn ${guard.transactionId}) for task ${taskId}`);
+      activeDebit = null; // settled — nothing left for the catch block to reverse
+
       return NextResponse.json({ success: true, taskId });
     }
 
+    // Provider never returned a taskId — the debit already happened, so
+    // reverse it before telling the client this failed.
+    await reverseTransaction(guard.accountId, guard.transactionId);
+    activeDebit = null;
+    console.log(`↩️ Reversed debit ${guard.transactionId} after generation failed to start`);
     return NextResponse.json({ error: 'Generation failed', details: lastError }, { status: 500 });
 
   } catch (error) {
     console.error('❌ I2V crash:', error);
+    if (activeDebit) {
+      await reverseTransaction(activeDebit.accountId, activeDebit.transactionId).catch((e) =>
+        console.error('❌ Failed to reverse debit after crash:', e)
+      );
+      console.log(`↩️ Reversed debit ${activeDebit.transactionId} after an unhandled error`);
+    }
     return NextResponse.json({ error: 'Internal server error', details: String(error) }, { status: 500 });
   }
 }

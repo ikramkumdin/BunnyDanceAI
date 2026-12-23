@@ -1,12 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyAuthToken } from '@/lib/verify-auth';
 import { getUserAdmin } from '@/lib/firestore-admin';
-import { hasCredits, deductCredit } from '@/lib/credits';
+import { CREDIT_COSTS } from '@/lib/credits';
+import { moderateAndDebit } from '@/lib/generation-guard';
+import { reverseTransaction } from '@/lib/creem-credits';
+import { recordGenerationDebit } from '@/lib/generation-ledger';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
 export async function POST(request: NextRequest) {
+  // See app/api/generate/route.ts for why this is hoisted out of the try.
+  let activeDebit: { accountId: string; transactionId: string } | null = null;
+
   try {
     // Verify authentication
     const authUid = await verifyAuthToken(request);
@@ -40,15 +46,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Check if user has enough video credits (20 credits required per video)
-    const hasVideoCredits = await hasCredits(authUid, 'video');
-    if (!hasVideoCredits) {
-      return NextResponse.json(
-        { error: 'Insufficient video credits. Each video requires 20 credits. Please upgrade to continue generating videos.', needsUpgrade: true },
-        { status: 403 }
-      );
-    }
-
     console.log('🎬 Text-to-video started (Grok Imagine)');
     const apiKey = process.env.GROK_API_KEY;
 
@@ -58,6 +55,24 @@ export async function POST(request: NextRequest) {
 
     // 1. Sanitize prompt - matching diagnostic success pattern
     const sanitizedPrompt = prompt.replace(/\r?\n|\r/g, ' ').replace(/\s+/g, ' ').trim();
+
+    // 1b. Moderate → debit. This is the single highest-risk surface for
+    //     Creem's gen-AI review — the prompt here is user-typed free
+    //     text, not a fixed template string.
+    const guard = await moderateAndDebit({
+      userId: authUid,
+      email: user.email,
+      prompt: sanitizedPrompt,
+      cost: CREDIT_COSTS.VIDEO,
+      genKind: 'video',
+    });
+    if (!guard.ok) {
+      return NextResponse.json(
+        { error: guard.error, needsUpgrade: guard.needsUpgrade },
+        { status: guard.status }
+      );
+    }
+    activeDebit = { accountId: guard.accountId, transactionId: guard.transactionId };
 
     // 2. Prepare structured fallbacks
     // Attempt 1: PURE Pattern (No index, no callback) - Matches working curl
@@ -115,18 +130,33 @@ export async function POST(request: NextRequest) {
     }
 
     if (taskId) {
-      // v6: everyone pays per generation from the unified credit pool.
-      const { CREDIT_COSTS } = await import('@/lib/credits');
-      await deductCredit(authUid, 'video');
-      console.log(`💳 Deducted ${CREDIT_COSTS.VIDEO} video credits`);
+      await recordGenerationDebit(taskId, {
+        userId: authUid,
+        accountId: guard.accountId,
+        transactionId: guard.transactionId,
+        moderationId: guard.moderationId,
+        amount: CREDIT_COSTS.VIDEO,
+        reference: `gen:${guard.genId}`,
+      });
+      console.log(`💳 Debited ${CREDIT_COSTS.VIDEO} credits (txn ${guard.transactionId}) for task ${taskId}`);
+      activeDebit = null;
 
       return NextResponse.json({ success: true, taskId });
     }
 
+    await reverseTransaction(guard.accountId, guard.transactionId);
+    activeDebit = null;
+    console.log(`↩️ Reversed debit ${guard.transactionId} after generation failed to start`);
     return NextResponse.json({ error: 'Generation failed', details: lastError }, { status: 500 });
 
   } catch (error) {
     console.error('❌ T2V crash:', error);
+    if (activeDebit) {
+      await reverseTransaction(activeDebit.accountId, activeDebit.transactionId).catch((e) =>
+        console.error('❌ Failed to reverse debit after crash:', e)
+      );
+      console.log(`↩️ Reversed debit ${activeDebit.transactionId} after an unhandled error`);
+    }
     return NextResponse.json({ error: 'Internal server error', details: String(error) }, { status: 500 });
   }
 }
