@@ -17,7 +17,7 @@ export default function PaymentModal({ isOpen, onClose }: PaymentModalProps) {
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly');
   const [selectedTier, setSelectedTier] = useState<string>('standard'); // Default to Standard
   const [showPayAsYouGo, setShowPayAsYouGo] = useState(false); // Toggle between subscriptions and pay-as-you-go
-  const [isLoading, setIsLoading] = useState(false);
+  const [loadingMethod, setLoadingMethod] = useState<'creem' | 'hashpay' | null>(null);
   const [error, setError] = useState<string>('');
 
   // Track when payment modal opens
@@ -60,7 +60,7 @@ export default function PaymentModal({ isOpen, onClose }: PaymentModalProps) {
       onClose();
       return;
     }
-    setIsLoading(true);
+    setLoadingMethod('creem');
     setError('');
 
     try {
@@ -83,7 +83,7 @@ export default function PaymentModal({ isOpen, onClose }: PaymentModalProps) {
 
       if (!idToken) {
         setError('Please sign in to continue');
-        setIsLoading(false);
+        setLoadingMethod(null);
         return;
       }
 
@@ -114,7 +114,7 @@ export default function PaymentModal({ isOpen, onClose }: PaymentModalProps) {
       setError(errorMessage);
       console.error('Error getting Creem checkout URL:', error);
     } finally {
-      setIsLoading(false);
+      setLoadingMethod(null);
     }
   };
 
@@ -124,7 +124,7 @@ export default function PaymentModal({ isOpen, onClose }: PaymentModalProps) {
       onClose();
       return;
     }
-    setIsLoading(true);
+    setLoadingMethod('hashpay');
     setError('');
 
     try {
@@ -146,7 +146,7 @@ export default function PaymentModal({ isOpen, onClose }: PaymentModalProps) {
 
       if (!idToken) {
         setError('Please sign in to continue');
-        setIsLoading(false);
+        setLoadingMethod(null);
         return;
       }
 
@@ -179,7 +179,7 @@ export default function PaymentModal({ isOpen, onClose }: PaymentModalProps) {
       setError(errorMessage);
       console.error('Error getting HashPay checkout URL:', error);
     } finally {
-      setIsLoading(false);
+      setLoadingMethod(null);
     }
   };
 
@@ -378,10 +378,10 @@ export default function PaymentModal({ isOpen, onClose }: PaymentModalProps) {
             <div className="flex flex-wrap gap-3">
               <button
                 onClick={handleCreemCheckout}
-                disabled={isLoading}
+                disabled={loadingMethod !== null}
                 className="flex-1 min-w-[200px] bg-primary hover:bg-primary-dark disabled:bg-gray-600 disabled:cursor-not-allowed text-white px-4 py-3 rounded-lg font-semibold transition-colors flex items-center justify-center gap-2"
               >
-                {isLoading ? (
+                {loadingMethod === 'creem' ? (
                   <>
                     <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
                     Redirecting to checkout...
@@ -398,10 +398,10 @@ export default function PaymentModal({ isOpen, onClose }: PaymentModalProps) {
               {selectedTier !== 'free-trial' && (
                 <button
                   onClick={handleHashPayCheckout}
-                  disabled={isLoading}
+                  disabled={loadingMethod !== null}
                   className="flex-1 min-w-[200px] bg-gray-700 hover:bg-gray-600 disabled:bg-gray-600 disabled:cursor-not-allowed text-white px-4 py-3 rounded-lg font-semibold transition-colors flex items-center justify-center gap-2 border border-gray-600"
                 >
-                  {isLoading ? (
+                  {loadingMethod === 'hashpay' ? (
                     <>
                       <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
                       Redirecting...
