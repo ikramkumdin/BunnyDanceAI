@@ -9,7 +9,7 @@ Creem API error (403): {"trace_id":"...","status":403,"error":"Forbidden","times
 ## 🔍 Possible Causes
 
 ### 1. **Invalid API Key**
-- The API key `creem_test_5RYM7gLt7dP8PEK2uPu1R3` might be:
+- The API key `<REDACTED-rotate-and-replace>` might be:
   - Expired
   - Incorrect
   - Not activated
@@ -36,7 +36,7 @@ Creem API error (403): {"trace_id":"...","status":403,"error":"Forbidden","times
 1. Go to: https://www.creem.io/dashboard
 2. Navigate to **Settings** → **API Keys** (or **Developers** → **API Keys`)
 3. Verify:
-   - The API key `creem_test_5RYM7gLt7dP8PEK2uPu1R3` exists
+   - The API key `<REDACTED-rotate-and-replace>` exists
    - It's active (not revoked)
    - It has permissions for "Checkouts" or "Create Checkout"
    - It's for the correct environment (sandbox/production)
@@ -73,7 +73,7 @@ Test the API key with curl:
 ```bash
 curl -X POST https://api.creem.io/v1/checkouts \
   -H "Content-Type: application/json" \
-  -H "x-api-key: creem_test_5RYM7gLt7dP8PEK2uPu1R3" \
+  -H "x-api-key: <REDACTED-rotate-and-replace>" \
   -d '{
     "product_id": "prod_6KhUBGVKtaH6ZH9liHC1sc"
   }'

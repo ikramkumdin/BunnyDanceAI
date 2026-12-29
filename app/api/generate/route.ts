@@ -115,7 +115,8 @@ export async function POST(request: NextRequest) {
         model: 'grok-imagine/image-to-video',
         input: {
           image_urls: [gcsUrl],
-          prompt: sanitizedPrompt
+          prompt: sanitizedPrompt,
+          nsfw_checker: true
         }
       },
       {
@@ -123,7 +124,8 @@ export async function POST(request: NextRequest) {
         input: {
           image_urls: [gcsUrl],
           prompt: sanitizedPrompt,
-          index: 0
+          index: 0,
+          nsfw_checker: true
         }
       }
     ];

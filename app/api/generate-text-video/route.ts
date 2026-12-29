@@ -80,7 +80,8 @@ export async function POST(request: NextRequest) {
       {
         model: 'grok-imagine/text-to-video',
         input: {
-          prompt: sanitizedPrompt
+          prompt: sanitizedPrompt,
+          nsfw_checker: true
         }
       },
       // Attempt 2: Pattern with index: 0
@@ -88,7 +89,8 @@ export async function POST(request: NextRequest) {
         model: 'grok-imagine/text-to-video',
         input: {
           prompt: sanitizedPrompt,
-          index: 0
+          index: 0,
+          nsfw_checker: true
         }
       }
     ];
