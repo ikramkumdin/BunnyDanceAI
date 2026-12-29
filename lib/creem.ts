@@ -50,6 +50,19 @@ const CREEM_API_BASE = IS_SANDBOX
   : 'https://api.creem.io/v1';
 
 /**
+ * Shared accessors so lib/creem-moderation.ts, lib/creem-credits.ts, and
+ * lib/creem-customers.ts don't each re-derive the sandbox/production base
+ * URL and API key from env vars.
+ */
+export function creemApiBase(): string {
+  return CREEM_API_BASE;
+}
+
+export function creemApiKey(): string {
+  return CREEM_API_KEY;
+}
+
+/**
  * Create a Creem checkout session via the API and return the checkout URL.
  *
  * POST {base}/checkouts

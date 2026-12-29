@@ -3,6 +3,7 @@ import { adminDb } from '@/lib/firebase-admin';
 import { addCredits } from '@/lib/credits';
 import { paymentTiers, payAsYouGoPacks, PaymentTier } from '@/lib/payment';
 import { verifyCreemWebhook } from '@/lib/creem';
+import { ensureGenerationAccount, creditAccount } from '@/lib/creem-credits';
 
 /**
  * Creem Webhook Handler
@@ -138,9 +139,29 @@ async function handleCheckoutCompleted(data: any) {
     return;
   }
 
-  // Grant credits
-  // v6: single credit grant; source = payg for one-time packs, subscription otherwise
+  // Grant credits. Firestore stays a display mirror; the Creem
+  // `generation` wallet is the balance that actually gates generation
+  // (see lib/creem-credits.ts / lib/generation-guard.ts). The
+  // idempotency_key is keyed to this checkout id, so a webhook retry
+  // never double-credits on OUR side.
+  //
+  // ⚠️ If Creem's dashboard is ALSO configured to auto-grant credits on
+  // these products (the official "safe metered AI generator" guide
+  // warns this is how Customer Credits + Checkout are meant to be
+  // wired), this call would double-credit regardless of our own
+  // idempotency key, since Creem's auto-grant uses its own key. CONFIRM
+  // with whoever owns the Creem dashboard product config before this
+  // goes live — if auto-grant is on, delete this creditAccount() call
+  // and instead just refresh the Firestore mirror from a `credits.granted`
+  // webhook event.
   await addCredits(userId, plan.credits, plan.type === 'pay-as-you-go' ? 'payg' : 'subscription');
+  const email = data.customer?.email || data.email;
+  const accountId = await ensureGenerationAccount(userId, email);
+  if (accountId) {
+    await creditAccount(accountId, plan.credits, `checkout:${checkoutId}`, `credit_checkout_${checkoutId}`);
+  } else {
+    console.error(`❌ checkout.completed: could not resolve Creem account for ${userId}, Creem balance NOT credited (Firestore mirror still updated)`);
+  }
 
   if (isPayAsYouGo) {
     await adminDb.collection('users').doc(userId).update({
@@ -220,6 +241,20 @@ async function handleSubscriptionPaid(data: any) {
 
   // v6: single credit grant; source = payg for one-time packs, subscription otherwise
   await addCredits(userId, plan.credits, plan.type === 'pay-as-you-go' ? 'payg' : 'subscription');
+
+  // Same Creem-wallet caveat as checkout.completed above — see that
+  // function's comment. The idempotency key here uses the renewal's own
+  // order id (this specific charge), NOT `txId`, since `txId` embeds
+  // Date.now() and is never stable across a webhook retry.
+  const renewalOrderId = data.order?.id || data.id || `${subscriptionId}_${new Date().toISOString().slice(0, 10)}`;
+  const email = data.customer?.email || data.email;
+  const accountId = await ensureGenerationAccount(userId, email);
+  if (accountId) {
+    await creditAccount(accountId, plan.credits, `subscription_renewal:${renewalOrderId}`, `credit_renewal_${renewalOrderId}`);
+  } else {
+    console.error(`❌ subscription.paid: could not resolve Creem account for ${userId}, Creem balance NOT credited (Firestore mirror still updated)`);
+  }
+
   await adminDb.collection('users').doc(userId).update({
     lastPaymentDate: new Date().toISOString(),
   });

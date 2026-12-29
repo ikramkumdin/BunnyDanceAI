@@ -97,6 +97,18 @@ export async function POST(request: NextRequest) {
       // Continue anyway - user can be created later
     }
 
+    // Best-effort: provision the Creem `generation` wallet now so the
+    // balance is ready on first load. Not blocking — if Creem is
+    // unreachable, every generation route calls ensureGenerationAccount()
+    // again on first use, so coverage doesn't depend on this succeeding
+    // here. Never let a Creem hiccup fail account creation.
+    try {
+      const { ensureGenerationAccount } = await import('@/lib/creem-credits');
+      await ensureGenerationAccount(uid, userEmail);
+    } catch (error) {
+      console.error('Error provisioning Creem generation account at signup:', error);
+    }
+
     const user = {
       id: uid,
       ...userData,
