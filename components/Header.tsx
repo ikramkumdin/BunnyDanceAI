@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, MessageCircle, Gem, Upload, Search, Camera, Menu, User, LogOut } from 'lucide-react';
 import { useStore } from '@/store/useStore';
@@ -155,6 +156,13 @@ export default function Header({
             <span className="sm:hidden">Upload</span>
           </button>
         )}
+        <Link
+          href="/pricing"
+          className="hidden sm:flex items-center gap-1 sm:gap-2 text-gray-400 hover:text-white transition-colors text-xs sm:text-sm"
+        >
+          <Gem className="w-4 h-4 sm:w-5 sm:h-5" />
+          <span className="hidden md:inline">Pricing</span>
+        </Link>
         <button className="hidden sm:flex items-center gap-1 sm:gap-2 text-gray-400 hover:text-white transition-colors text-xs sm:text-sm">
           <MessageCircle className="w-4 h-4 sm:w-5 sm:h-5" />
           <span className="hidden md:inline">Join us</span>

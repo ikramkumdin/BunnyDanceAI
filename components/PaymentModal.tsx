@@ -10,15 +10,29 @@ import { trackEvent } from '@/lib/analytics';
 interface PaymentModalProps {
   isOpen: boolean;
   onClose: () => void;
+  initialTier?: string;
+  initialShowPayAsYouGo?: boolean;
 }
 
-export default function PaymentModal({ isOpen, onClose }: PaymentModalProps) {
+export default function PaymentModal({ isOpen, onClose, initialTier, initialShowPayAsYouGo }: PaymentModalProps) {
   const { user } = useUser();
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly');
-  const [selectedTier, setSelectedTier] = useState<string>('standard'); // Default to Standard
-  const [showPayAsYouGo, setShowPayAsYouGo] = useState(false); // Toggle between subscriptions and pay-as-you-go
+  const [selectedTier, setSelectedTier] = useState<string>(initialTier || 'standard'); // Default to Standard
+  const [showPayAsYouGo, setShowPayAsYouGo] = useState(!!initialShowPayAsYouGo); // Toggle between subscriptions and pay-as-you-go
   const [loadingMethod, setLoadingMethod] = useState<'creem' | 'hashpay' | null>(null);
   const [error, setError] = useState<string>('');
+
+  // Re-sync the preselected plan/tab whenever the modal is opened again —
+  // it stays mounted between opens (parents toggle `isOpen`, not unmount),
+  // so without this a second open from a different pricing card would
+  // still show whatever was selected last time.
+  useEffect(() => {
+    if (isOpen) {
+      setSelectedTier(initialTier || 'standard');
+      setShowPayAsYouGo(!!initialShowPayAsYouGo);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, initialTier, initialShowPayAsYouGo]);
 
   // Track when payment modal opens
   useEffect(() => {

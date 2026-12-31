@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Footer from '@/components/Footer';
+import PricingPlans, { PricingPlanCard, PricingPackCard } from '@/components/PricingPlans';
 
 export const metadata: Metadata = {
   title: 'Pricing - WaifuDance AI',
@@ -17,31 +18,17 @@ export const metadata: Metadata = {
   },
 };
 
-interface Plan {
-  name: string;
-  monthly: string;
-  annual: string;
-  credits: string;
-  highlight?: boolean;
-}
-
-const PLANS: Plan[] = [
-  { name: 'Starter', monthly: '$19/mo', annual: '$182/yr', credits: '600 credits per month' },
-  { name: 'Standard', monthly: '$39/mo', annual: '$374/yr', credits: '1,500 credits per month', highlight: true },
-  { name: 'Pro', monthly: '$89/mo', annual: '$854/yr', credits: '4,000 credits per month' },
+const PLANS: PricingPlanCard[] = [
+  { id: 'starter', name: 'Starter', monthly: '$19/mo', annual: '$182/yr', credits: '600 credits per month' },
+  { id: 'standard', name: 'Standard', monthly: '$39/mo', annual: '$374/yr', credits: '1,500 credits per month', highlight: true },
+  { id: 'pro', name: 'Pro', monthly: '$89/mo', annual: '$854/yr', credits: '4,000 credits per month' },
 ];
 
-interface Pack {
-  name: string;
-  price: string;
-  credits: string;
-}
-
-const PACKS: Pack[] = [
-  { name: 'Taste Pack', price: '$5', credits: '120 credits' },
-  { name: 'Casual Pack', price: '$10', credits: '280 credits' },
-  { name: 'Regular Pack', price: '$25', credits: '750 credits' },
-  { name: 'Power Pack', price: '$50', credits: '1,600 credits' },
+const PACKS: PricingPackCard[] = [
+  { id: 'pack-taste', name: 'Taste Pack', price: '$5', credits: '120 credits' },
+  { id: 'pack-casual', name: 'Casual Pack', price: '$10', credits: '280 credits' },
+  { id: 'pack-regular', name: 'Regular Pack', price: '$25', credits: '750 credits' },
+  { id: 'pack-power', name: 'Power Pack', price: '$50', credits: '1,600 credits' },
 ];
 
 export default function PricingPage() {
@@ -64,62 +51,7 @@ export default function PricingPage() {
             </p>
           </div>
 
-          <section aria-labelledby="plans-heading" className="mb-12">
-            <h2 id="plans-heading" className="text-2xl font-semibold mb-6">
-              Monthly plans
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
-              {PLANS.map((p) => (
-                <div
-                  key={p.name}
-                  className={`rounded-2xl border p-6 flex flex-col gap-3 bg-gray-900/40 backdrop-blur-sm ${
-                    p.highlight
-                      ? 'border-primary/60 ring-1 ring-primary/40'
-                      : 'border-gray-800'
-                  }`}
-                >
-                  <div className="flex items-baseline justify-between">
-                    <h3 className="text-xl font-bold">{p.name}</h3>
-                    {p.highlight ? (
-                      <span className="text-xs font-semibold uppercase tracking-wider text-primary">
-                        Popular
-                      </span>
-                    ) : null}
-                  </div>
-                  <div className="text-3xl font-bold text-white">{p.monthly}</div>
-                  <div className="text-sm text-gray-400">or {p.annual}</div>
-                  <div className="h-px bg-gray-800 my-2" />
-                  <div className="text-base text-gray-200">{p.credits}</div>
-                </div>
-              ))}
-            </div>
-            <p className="text-sm text-gray-400 mt-4">
-              Subscription credits are granted at the start of each billing
-              period and reset at the end of the period.
-            </p>
-          </section>
-
-          <section aria-labelledby="packs-heading" className="mb-12">
-            <h2 id="packs-heading" className="text-2xl font-semibold mb-6">
-              One-time credit packs
-            </h2>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
-              {PACKS.map((p) => (
-                <div
-                  key={p.name}
-                  className="rounded-2xl border border-gray-800 bg-gray-900/40 p-5 flex flex-col gap-2"
-                >
-                  <h3 className="text-lg font-bold">{p.name}</h3>
-                  <div className="text-2xl font-bold text-white">{p.price}</div>
-                  <div className="text-sm text-gray-400">{p.credits}</div>
-                </div>
-              ))}
-            </div>
-            <p className="text-sm text-gray-400 mt-4">
-              Credits from one-time packs never expire. Packs are a good fit
-              for occasional use or for topping up a monthly plan.
-            </p>
-          </section>
+          <PricingPlans plans={PLANS} packs={PACKS} />
 
           <section aria-labelledby="refunds-heading" className="mb-12">
             <h2 id="refunds-heading" className="text-2xl font-semibold mb-4">
