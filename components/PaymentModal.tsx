@@ -10,15 +10,29 @@ import { trackEvent } from '@/lib/analytics';
 interface PaymentModalProps {
   isOpen: boolean;
   onClose: () => void;
+  initialTier?: string;
+  initialShowPayAsYouGo?: boolean;
 }
 
-export default function PaymentModal({ isOpen, onClose }: PaymentModalProps) {
+export default function PaymentModal({ isOpen, onClose, initialTier, initialShowPayAsYouGo }: PaymentModalProps) {
   const { user } = useUser();
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly');
-  const [selectedTier, setSelectedTier] = useState<string>('standard'); // Default to Standard
-  const [showPayAsYouGo, setShowPayAsYouGo] = useState(false); // Toggle between subscriptions and pay-as-you-go
-  const [isLoading, setIsLoading] = useState(false);
+  const [selectedTier, setSelectedTier] = useState<string>(initialTier || 'standard'); // Default to Standard
+  const [showPayAsYouGo, setShowPayAsYouGo] = useState(!!initialShowPayAsYouGo); // Toggle between subscriptions and pay-as-you-go
+  const [loadingMethod, setLoadingMethod] = useState<'creem' | 'hashpay' | null>(null);
   const [error, setError] = useState<string>('');
+
+  // Re-sync the preselected plan/tab whenever the modal is opened again —
+  // it stays mounted between opens (parents toggle `isOpen`, not unmount),
+  // so without this a second open from a different pricing card would
+  // still show whatever was selected last time.
+  useEffect(() => {
+    if (isOpen) {
+      setSelectedTier(initialTier || 'standard');
+      setShowPayAsYouGo(!!initialShowPayAsYouGo);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, initialTier, initialShowPayAsYouGo]);
 
   // Track when payment modal opens
   useEffect(() => {
@@ -60,7 +74,7 @@ export default function PaymentModal({ isOpen, onClose }: PaymentModalProps) {
       onClose();
       return;
     }
-    setIsLoading(true);
+    setLoadingMethod('creem');
     setError('');
 
     try {
@@ -83,7 +97,7 @@ export default function PaymentModal({ isOpen, onClose }: PaymentModalProps) {
 
       if (!idToken) {
         setError('Please sign in to continue');
-        setIsLoading(false);
+        setLoadingMethod(null);
         return;
       }
 
@@ -114,7 +128,72 @@ export default function PaymentModal({ isOpen, onClose }: PaymentModalProps) {
       setError(errorMessage);
       console.error('Error getting Creem checkout URL:', error);
     } finally {
-      setIsLoading(false);
+      setLoadingMethod(null);
+    }
+  };
+
+  const handleHashPayCheckout = async () => {
+    if (!user?.id) return;
+    if (selectedTier === 'free-trial') {
+      onClose();
+      return;
+    }
+    setLoadingMethod('hashpay');
+    setError('');
+
+    try {
+      const allPlans = [...paymentTiers, ...payAsYouGoPacks];
+      const selectedPlan = allPlans.find(t => t.id === selectedTier);
+      trackEvent('pricing_checkout_clicked', {
+        plan_id: selectedTier,
+        plan_name: selectedPlan?.name || selectedTier,
+        billing_cycle: showPayAsYouGo ? 'one-time' : billingCycle,
+        plan_type: showPayAsYouGo ? 'pay-as-you-go' : 'subscription',
+        price: selectedPlan?.price || 0,
+        user_tier: user?.tier || 'free',
+        payment_method: 'hashpay_usdt',
+      });
+
+      const { auth } = await import('@/lib/firebase');
+      const { getIdToken } = await import('firebase/auth');
+      const idToken = auth?.currentUser ? await getIdToken(auth.currentUser) : null;
+
+      if (!idToken) {
+        setError('Please sign in to continue');
+        setLoadingMethod(null);
+        return;
+      }
+
+      const response = await fetch('/api/pay/hashpay/create', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${idToken}`,
+        },
+        body: JSON.stringify({
+          planId: selectedTier,
+          billingCycle: showPayAsYouGo ? undefined : billingCycle,
+        }),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        if (data.checkoutUrl) {
+          window.location.href = data.checkoutUrl;
+        } else {
+          setError('Failed to get checkout URL. Please try again.');
+        }
+      } else {
+        const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
+        setError(errorData.error || 'Failed to connect to payment service');
+        console.error('Failed to get HashPay checkout URL:', errorData);
+      }
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Network error. Please check your connection.';
+      setError(errorMessage);
+      console.error('Error getting HashPay checkout URL:', error);
+    } finally {
+      setLoadingMethod(null);
     }
   };
 
@@ -310,13 +389,13 @@ export default function PaymentModal({ isOpen, onClose }: PaymentModalProps) {
                 </p>
               </div>
             )}
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-3">
               <button
                 onClick={handleCreemCheckout}
-                disabled={isLoading}
-                className="flex-1 bg-primary hover:bg-primary-dark disabled:bg-gray-600 disabled:cursor-not-allowed text-white px-4 py-3 rounded-lg font-semibold transition-colors flex items-center justify-center gap-2"
+                disabled={loadingMethod !== null}
+                className="flex-1 min-w-[200px] bg-primary hover:bg-primary-dark disabled:bg-gray-600 disabled:cursor-not-allowed text-white px-4 py-3 rounded-lg font-semibold transition-colors flex items-center justify-center gap-2"
               >
-                {isLoading ? (
+                {loadingMethod === 'creem' ? (
                   <>
                     <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
                     Redirecting to checkout...
@@ -330,6 +409,22 @@ export default function PaymentModal({ isOpen, onClose }: PaymentModalProps) {
                   </>
                 )}
               </button>
+              {selectedTier !== 'free-trial' && (
+                <button
+                  onClick={handleHashPayCheckout}
+                  disabled={loadingMethod !== null}
+                  className="flex-1 min-w-[200px] bg-gray-700 hover:bg-gray-600 disabled:bg-gray-600 disabled:cursor-not-allowed text-white px-4 py-3 rounded-lg font-semibold transition-colors flex items-center justify-center gap-2 border border-gray-600"
+                >
+                  {loadingMethod === 'hashpay' ? (
+                    <>
+                      <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                      Redirecting...
+                    </>
+                  ) : (
+                    <>Pay with USDT</>
+                  )}
+                </button>
+              )}
               <button
                 onClick={onClose}
                 className="px-6 py-3 rounded-lg font-semibold text-gray-400 hover:text-white border border-gray-600 hover:border-gray-500 transition-colors"
